@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import DownloadPdfButton from "@/components/DownloadPdfButton";
-import { generatePdfBuffer } from "@/lib/pdfHelper";
+
 import QuotationPDF from "@/components/QuotationPDF";
 import { generateBase64Pdf } from "@/utils/pdfGenerator";
 

@@ -19,7 +19,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       invoiceDate: new Date(),
       dueDate: new Date(new Date().setDate(new Date().getDate() + 30)), // 30 days due
       customer: quotation.customer,
-      billingAddress: quotation.billingAddress,
+      billingAddress: quotation.billingAddress ?? "",
       totalAmount: quotation.totalAmount,
       balanceDue: quotation.totalAmount,
       items: {

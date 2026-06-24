@@ -60,11 +60,12 @@ model QuotationItem {
 
 model Client {
   id              Int      @id @default(autoincrement())
-  name            String   // Quotation ke 'customer' field me jayega
+  name            String
+  companyName     String?
   contactPerson   String?
   email           String?
   phone           String?
-  address         String?  // Quotation ke 'billingAddress' me jayega
+  address         String?
   customerGstin   String?
   customerPan     String?
   customerState   String?  @default("Haryana")

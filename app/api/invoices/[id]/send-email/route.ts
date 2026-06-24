@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const isReminder = type === 'REMINDER';
         const htmlContent = getInvoiceEmailTemplate(invoice);
         // TEST: Agar sirf text bhejne se mail jaye, toh attachments mein issue hai
-        let attachments = [];
+        let attachments: any[] = [];
         if (!isReminder) {
             const pdfBuffer = await generatePdfBuffer(htmlContent); // PDF ban gaya
             attachments = [{
