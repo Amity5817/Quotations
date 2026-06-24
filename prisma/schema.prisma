@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Quotation {
+  id                 Int             @id @default(autoincrement())
+  quoteNo            String          @unique
+  invoiceDate        String?         // Naya field (e.g., "05/02/2025")
+  dueDate            String?         // Naya field (e.g., "07/03/2025")
+  poNo               String?         // Naya field (e.g., "GE/217/24-25")
+  customer           String          // M-WORTH FACILITY SERVICES PRIVATE LIMITED
+  contactPerson      String?         // Naya field (e.g., "Mr. Abdullah")
+  email              String?
+  phone              String?
+  billingAddress     String?         // Naya field (GooCity/Gurugram block)
+  shippingAddress    String?         // Naya field (M3M Golf Estate)
+  customerGstin      String?         // Naya field
+  customerPan        String?         // Naya field
+  customerState      String?         // Naya field (e.g., "Haryana")
+  status             String          @default("Pending")
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  
+  // Financials
+  subtotal           Float           // Taxable amount
+  gst                Float           // Total tax (CGST + SGST)
+  cgst               Float           @default(0) // Naya field
+  sgst               Float           @default(0) // Naya field
+  discount           Float           @default(0)
+  roundOff           Float           @default(0) // Naya field
+  totalAmount        Float           // Grand total
+  totalAmountInWords String?         // Naya field (e.g., "Fifty Seven Thousand Rupees")
+  receivedAmount     Float           @default(0) // Naya field
+
+  // Signature Metadata
+  digitallySignedBy  String?         @default("Reena Shokeen") // Naya field
+  signingDate        String?         // Naya field
+
+  items              QuotationItem[]
+}
+
+model QuotationItem {
+  id          Int       @id @default(autoincrement())
+  quotationId Int
+  itemName    String    // Heading (e.g., "200MM PIPE INSTALLATION")
+  description String?   // Sub-heading text (e.g., "SITC MS C Class Pipe...")
+  quantity    Int
+  unit        String?   @default("MTR") // Naya field (e.g., "MTR", "PCS")
+  rate        Float
+  taxRate     Float     @default(18)    // Naya field (e.g., 18 for 18%)
+  taxAmount   Float     @default(0)     // Naya field
+  amount      Float     // Final line amount
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+}
+
+model Client {
+  id              Int      @id @default(autoincrement())
+  name            String   // Quotation ke 'customer' field me jayega
+  contactPerson   String?
+  email           String?
+  phone           String?
+  address         String?  // Quotation ke 'billingAddress' me jayega
+  customerGstin   String?
+  customerPan     String?
+  customerState   String?  @default("Haryana")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Invoice {
+  id               Int      @id @default(autoincrement())
+  invoiceNo        String   @unique
+  invoiceDate      DateTime
+  dueDate          DateTime
+  customer         String
+  billingAddress   String
+  totalAmount      Decimal
+  receivedAmount   Decimal  @default(0)
+  balanceDue       Decimal
+  paymentStatus    String   @default("UNPAID") // PAID, PARTIAL, UNPAID
+  items            InvoiceItem[]
+  createdAt        DateTime @default(now())
+}
+
+model InvoiceItem {
+  id          Int     @id @default(autoincrement())
+  invoiceId   Int
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+  itemName    String
+  quantity    Int
+  rate        Decimal
+  amount      Decimal
+}
